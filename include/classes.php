@@ -60,7 +60,7 @@ class mf_group
 		{
 			$this->arr_stop_list['groups'] = $this->arr_stop_list['recipients'] = [];
 
-			$result = $obj_base->get_results($wpdb->prepare("SELECT ID FROM ".$wpdb->posts." INNER JOIN ".$wpdb->postmeta." ON ".$wpdb->posts.".ID = ".$wpdb->postmeta.".post_id AND meta_key = %s WHERE post_type = %s AND post_status = %s AND meta_value = %s GROUP BY ID", $this->meta_prefix.'group_type', $this->post_type, 'publish', 'stop'));
+			$result = $obj_base->get_results($wpdb->prepare("SELECT ID FROM ".$wpdb->posts." INNER JOIN ".$wpdb->postmeta." ON ".$wpdb->posts.".ID = ".$wpdb->postmeta.".post_id AND meta_key = %s WHERE post_type = %s AND post_status = %s AND post_password = '' AND meta_value = %s GROUP BY ID", $this->meta_prefix.'group_type', $this->post_type, 'publish', 'stop'));
 
 			foreach($result as $r)
 			{
@@ -135,7 +135,7 @@ class mf_group
 			$query_limit = " LIMIT 0, ".esc_sql($data['limit']);
 		}
 
-		$result = $obj_base->get_results($wpdb->prepare("SELECT ID, post_title FROM ".$wpdb->posts." WHERE post_type = %s AND post_status = %s GROUP BY ID ORDER BY post_title ASC".$query_limit, $this->post_type, 'publish'));
+		$result = $obj_base->get_results($wpdb->prepare("SELECT ID, post_title FROM ".$wpdb->posts." WHERE post_type = %s AND post_status = %s AND post_password = '' GROUP BY ID ORDER BY post_title ASC".$query_limit, $this->post_type, 'publish'));
 
 		$arr_data = [];
 
@@ -172,7 +172,7 @@ class mf_group
 				{
 					if($data['return_to_metabox'] == true)
 					{
-						$arr_data[$r->ID] = $r->post_title;
+						$arr_data[$r->ID] = esc_attr($r->post_title);
 					}
 
 					else
@@ -316,14 +316,14 @@ class mf_group
 		{
 			foreach($arr_ids as $post_id)
 			{
-				$base_url = get_permalink($post_id);
+				$base_url = esc_url(get_permalink($post_id));
 				break;
 			}
 		}
 
 		if($base_url == '')
 		{
-			$base_url = get_permalink($data['group_id']);
+			$base_url = esc_url(get_permalink($data['group_id']));
 		}
 
 		$base_url .= (strpos($base_url, "?") ? "&" : "?");
@@ -490,7 +490,7 @@ class mf_group
 					$intGroupHelpPage = get_post_meta($intGroupID, $this->meta_prefix.'help_page', true);
 					$intGroupArchivePage = get_post_meta($intGroupID, $this->meta_prefix.'archive_page', true);
 
-					$group_url = get_permalink($intGroupID);
+					$group_url = esc_url(get_permalink($intGroupID));
 
 					$intMessageID_temp = 0;
 
@@ -753,7 +753,7 @@ class mf_group
 					#############################
 					if($is_syncing == false)
 					{
-						$result = $wpdb->get_results($wpdb->prepare("SELECT ID, meta_value FROM ".$wpdb->posts." INNER JOIN ".$wpdb->postmeta." ON ".$wpdb->posts.".ID = ".$wpdb->postmeta.".post_id AND meta_key = %s WHERE post_type = %s AND post_status = %s AND (meta_value != %s AND meta_value != '') GROUP BY ID", $this->meta_prefix.'sync_users', $this->post_type, 'publish', 'no'));
+						$result = $wpdb->get_results($wpdb->prepare("SELECT ID, meta_value FROM ".$wpdb->posts." INNER JOIN ".$wpdb->postmeta." ON ".$wpdb->posts.".ID = ".$wpdb->postmeta.".post_id AND meta_key = %s WHERE post_type = %s AND post_status = %s AND post_password = '' AND (meta_value != %s AND meta_value != '') GROUP BY ID", $this->meta_prefix.'sync_users', $this->post_type, 'publish', 'no'));
 
 						if($wpdb->num_rows > 0)
 						{
@@ -885,7 +885,7 @@ class mf_group
 					#############################
 					if($is_syncing == false)
 					{
-						$result = $wpdb->get_results($wpdb->prepare("SELECT ID, post_title, meta_value FROM ".$wpdb->posts." INNER JOIN ".$wpdb->postmeta." ON ".$wpdb->posts.".ID = ".$wpdb->postmeta.".post_id WHERE post_type = %s AND post_status = %s AND meta_key = %s AND meta_value != '' GROUP BY ID", $this->post_type, 'publish', $this->meta_prefix.'api'));
+						$result = $wpdb->get_results($wpdb->prepare("SELECT ID, post_title, meta_value FROM ".$wpdb->posts." INNER JOIN ".$wpdb->postmeta." ON ".$wpdb->posts.".ID = ".$wpdb->postmeta.".post_id WHERE post_type = %s AND post_status = %s AND post_password = '' AND meta_key = %s AND meta_value != '' GROUP BY ID", $this->post_type, 'publish', $this->meta_prefix.'api'));
 
 						if($wpdb->num_rows > 0)
 						{
@@ -894,7 +894,7 @@ class mf_group
 							foreach($result as $r)
 							{
 								$post_id = $r->ID;
-								$post_title = $r->post_title;
+								$post_title = esc_attr($r->post_title);
 								$post_meta_api = $r->meta_value;
 
 								$post_meta_api_filter = get_post_meta($post_id, $this->meta_prefix.'api_filter', true);
@@ -1419,7 +1419,7 @@ class mf_group
 
 							if($intGroupContactPage > 0)
 							{
-								$post_url = get_permalink($intGroupContactPage);
+								$post_url = esc_url(get_permalink($intGroupContactPage));
 								$post_title = get_the_title($intGroupContactPage);
 
 								$out .= "<p><a href='".$post_url."'>".$post_title."</a></p>";
@@ -3237,7 +3237,7 @@ class mf_group
 
 				else if($this->message_text_source > 0)
 				{
-					$this->message_text = $wpdb->get_var($wpdb->prepare("SELECT post_content FROM ".$wpdb->posts." WHERE post_type = %s AND post_status = %s AND ID = '%d'", $this->post_type_templates, 'publish', $this->message_text_source));
+					$this->message_text = $wpdb->get_var($wpdb->prepare("SELECT post_content FROM ".$wpdb->posts." WHERE post_type = %s AND post_status = %s AND post_password = '' AND ID = '%d'", $this->post_type_templates, 'publish', $this->message_text_source));
 
 					$this->message_text = apply_filters('the_content', $this->message_text);
 					$this->message_text = do_blocks($this->message_text);
