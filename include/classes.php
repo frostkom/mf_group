@@ -2,26 +2,26 @@
 
 class mf_group
 {
-	var $id;
-	var $type;
-	var $post_type = __CLASS__;
-	var $post_type_templates;
-	var $meta_prefix;
-	var $arr_stop_list = [];
-	var $group_month;
-	var $message_type;
-	var $group_id;
-	var $arr_group_id;
-	var $message_id;
-	var $message_from;
-	var $message_name;
-	var $message_text;
-	var $message_schedule_date;
-	var $message_schedule_time;
-	var $message_text_source;
-	var $message_attachment;
-	var $query_where = "";
-	var $queue_id;
+	public $id;
+	public $type;
+	public $post_type = __CLASS__;
+	public $post_type_templates;
+	public $meta_prefix;
+	public $arr_stop_list = [];
+	public $group_month;
+	public $message_type;
+	public $group_id;
+	public $arr_group_id;
+	public $message_id;
+	public $message_from;
+	public $message_name;
+	public $message_text;
+	public $message_schedule_date;
+	public $message_schedule_time;
+	public $message_text_source;
+	public $message_attachment;
+	public $query_where = "";
+	public $queue_id;
 
 	function __construct($data = [])
 	{
@@ -3609,6 +3609,8 @@ if(class_exists('mf_list_table'))
 			switch($column_name)
 			{
 				case 'messageType':
+					do_action('load_script_tables');
+
 					$arr_actions = array(
 						'view_data' => "<i class='fa fa-eye fa-lg' title='".__("View Content", 'lang_group')."'></i>",
 						'send_to_group' => "<a href='".admin_url("admin.php?page=mf_group/send/index.php&intGroupID=".$this->arr_settings['intGroupID']."&intMessageID=".$intMessageID2)."'><i class='fa fa-users fa-lg' title='".__("Send to group again", 'lang_group')."'></i></a>",
